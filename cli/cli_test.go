@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"errors"
 	"strings"
 	"testing"
 )
@@ -59,14 +60,17 @@ func TestGetInput(t *testing.T) {
 		}
 	})
 
-	t.Run("explicit empty flag wins over positional", func(t *testing.T) {
-		want := ""
-		got, err := GetInput([]string{"-s", "", "ignored"}, strings.NewReader(""))
-		if err != nil {
-			t.Fatalf("unexpected error: %v", err)
+	t.Run("flag and positional together is an error", func(t *testing.T) {
+		_, err := GetInput([]string{"-s", "hello", "world"}, strings.NewReader(""))
+		if !errors.Is(err, ErrConflictingInput) {
+			t.Fatalf("got error %v, want %v", err, ErrConflictingInput)
 		}
-		if got != want {
-			t.Errorf("got %q, want %q", got, want)
+	})
+
+	t.Run("empty flag and positional together is still an error", func(t *testing.T) {
+		_, err := GetInput([]string{"-s", "", "world"}, strings.NewReader(""))
+		if !errors.Is(err, ErrConflictingInput) {
+			t.Fatalf("got error %v, want %v", err, ErrConflictingInput)
 		}
 	})
 

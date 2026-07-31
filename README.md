@@ -27,6 +27,8 @@ janitor "string"          # Positional args
 echo "string" | janitor   # Piped
 ```
 
+Combining `-s` with a positional argument is an error, since it's ambiguous which one you meant.
+
 ## Development
 
 ```bash

@@ -2,9 +2,15 @@ package cli
 
 import (
 	"bufio"
+	"errors"
 	"flag"
 	"io"
 )
+
+// ErrConflictingInput is returned when both the -s flag and a
+// positional argument are given, since it's ambiguous which one
+// the caller meant to use.
+var ErrConflictingInput = errors.New("cannot specify both -s flag and a positional argument")
 
 // GetInput handles the different types of inputs in order:
 // 1. The -s flag (even if given an empty value).
@@ -26,6 +32,8 @@ func GetInput(args []string, r io.Reader) (string, error) {
 	})
 
 	switch {
+	case sSet && fs.NArg() > 0:
+		return "", ErrConflictingInput
 	case sSet:
 		return *s, nil
 	case fs.NArg() > 0:
