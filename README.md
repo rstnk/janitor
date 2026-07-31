@@ -19,6 +19,14 @@ Amount($)       ->  amount
 Café Müller     ->  cafe_muller
 ```
 
+## Installation
+
+```bash
+make install   # Builds and installs janitor to ~/.local/bin
+```
+
+Make sure `~/.local/bin` is on your `PATH`.
+
 ## Usage
 
 ```bash
@@ -32,7 +40,13 @@ Combining `-s` with a positional argument is an error, since it's ambiguous whic
 ## Development
 
 ```bash
-make test        # Run the test suite
-make lint        # Run golangci-lint
-make modernize   # Report modernizable Go patterns
+make help       # List all available targets
+make build      # Build janitor into bin/
+make run        # Run janitor
+make test       # Run the test suite
+make lint       # Run golangci-lint
+make fmt        # Format all Go files
+make modernize  # Report modernizable Go patterns
+make tidy       # Tidy go.mod and go.sum
+make clean      # Remove build artifacts
 ```
