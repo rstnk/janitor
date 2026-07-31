@@ -47,4 +47,32 @@ func TestGetInput(t *testing.T) {
 			t.Fatalf("unexpected error: %v", err)
 		}
 	})
+
+	t.Run("explicit empty flag wins over stdin", func(t *testing.T) {
+		want := ""
+		got, err := GetInput([]string{"-s", ""}, strings.NewReader("ignored"))
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if got != want {
+			t.Errorf("got %q, want %q", got, want)
+		}
+	})
+
+	t.Run("explicit empty flag wins over positional", func(t *testing.T) {
+		want := ""
+		got, err := GetInput([]string{"-s", "", "ignored"}, strings.NewReader(""))
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if got != want {
+			t.Errorf("got %q, want %q", got, want)
+		}
+	})
+
+	t.Run("unknown flag returns error without printing usage", func(t *testing.T) {
+		if _, err := GetInput([]string{"-x", "test"}, strings.NewReader("")); err == nil {
+			t.Fatal("expected an error for an unknown flag")
+		}
+	})
 }

@@ -24,6 +24,28 @@ func TestLower(t *testing.T) {
 	})
 }
 
+func TestStripDiacritics(t *testing.T) {
+	tests := []struct {
+		name string
+		in   string
+		want string
+	}{
+		{"e acute", "café", "cafe"},
+		{"u umlaut", "Müller", "Muller"},
+		{"i diaeresis", "naïve", "naive"},
+		{"n tilde", "piñata", "pinata"},
+		{"no accents", "hello", "hello"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := StripDiacritics(tt.in)
+			if got != tt.want {
+				t.Errorf("got %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
 func TestReplaceSpecial(t *testing.T) {
 	t.Run("basic input", func(t *testing.T) {
 		want := "_hello"
@@ -79,6 +101,14 @@ func TestClean(t *testing.T) {
 	t.Run("complex input", func(t *testing.T) {
 		want := "_2026_1_st_test_2"
 		got := Clean("2026*1st!test2*")
+		if got != want {
+			t.Errorf("got %q, want %q", got, want)
+		}
+	})
+
+	t.Run("accented input", func(t *testing.T) {
+		want := "cafe_muller"
+		got := Clean("Café Müller")
 		if got != want {
 			t.Errorf("got %q, want %q", got, want)
 		}

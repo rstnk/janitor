@@ -3,6 +3,7 @@
 A simple CLI tool to clean up strings.
 
 - Lowercase the entire string.
+- Replace accented Latin letters with their unaccented base letter.
 - Replace any sequence of non-alphanumeric characters with a single underscore.
 - Insert an underscore between adjacent numeric and alpha characters.
 - If the string starts with a digit, prepend an underscore.
@@ -15,6 +16,7 @@ First Name      ->  first_name
 2026 World Cup  ->  _2026_world_cup
 col#1           ->  col_1
 Amount($)       ->  amount
+Café Müller     ->  cafe_muller
 ```
 
 ## Usage
@@ -23,4 +25,12 @@ Amount($)       ->  amount
 janitor -s "string"       # Using flag
 janitor "string"          # Positional args
 echo "string" | janitor   # Piped
+```
+
+## Development
+
+```bash
+make test        # Run the test suite
+make lint        # Run golangci-lint
+make modernize   # Report modernizable Go patterns
 ```

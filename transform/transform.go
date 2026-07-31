@@ -3,16 +3,24 @@ package transform
 import (
 	"regexp"
 	"strings"
+	"unicode"
+
+	"golang.org/x/text/runes"
+	"golang.org/x/text/transform"
+	"golang.org/x/text/unicode/norm"
 )
 
 var (
 	reTrailUS = regexp.MustCompile(`_+$`)
 	reSpecial = regexp.MustCompile(`[^a-zA-Z0-9]+`)
+
+	diacriticStripper = transform.Chain(norm.NFD, runes.Remove(runes.In(unicode.Mn)), norm.NFC)
 )
 
 // Clean returns s with all the transformations applied.
 func Clean(s string) string {
 	s = Lower(s)
+	s = StripDiacritics(s)
 	s = Trim(s)
 	s = BoundaryUnderscore(s)
 	s = ReplaceSpecial(s)
@@ -31,6 +39,17 @@ func Trim(s string) string {
 // It returns s with all Unicode letters mapped to their lower case.
 func Lower(s string) string {
 	return strings.ToLower(s)
+}
+
+// StripDiacritics returns s with accented Latin letters (e.g. é, ü, ñ)
+// replaced by their unaccented base letter, so ReplaceSpecial doesn't
+// treat them as special characters.
+func StripDiacritics(s string) string {
+	out, _, err := transform.String(diacriticStripper, s)
+	if err != nil {
+		return s
+	}
+	return out
 }
 
 // ReplaceSpecial returns s with non-alphanumeric characters
