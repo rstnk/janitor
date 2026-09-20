@@ -82,7 +82,7 @@ func TestPrependUnderscore(t *testing.T) {
 func TestBoundaryUnderscore(t *testing.T) {
 	t.Run("basic input", func(t *testing.T) {
 		want := "x_1_a_2_y"
-		got := BoundaryUnderscore("x1a2y")
+		got := boundaryUnderscore("x1a2y")
 		if got != want {
 			t.Errorf("got %q, want %q", got, want)
 		}

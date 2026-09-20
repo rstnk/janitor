@@ -22,7 +22,7 @@ func Clean(s string) string {
 	s = Lower(s)
 	s = StripDiacritics(s)
 	s = Trim(s)
-	s = BoundaryUnderscore(s)
+	s = boundaryUnderscore(s)
 	s = ReplaceSpecial(s)
 	s = StripTrailingUnderscore(s)
 	s = PrependUnderscore(s)
@@ -73,11 +73,13 @@ func PrependUnderscore(s string) string {
 	return s
 }
 
-// BoundaryUnderscore returns s with underscore added between
+// boundaryUnderscore returns s with underscore added between
 // adjacent numeric and alpha characters in either order.
-// It only recognizes ASCII lowercase letters, so s should
+// It only recognizes ASCII lowercase letters, so s must
 // already be lowercased (as Clean does) before calling this.
-func BoundaryUnderscore(s string) string {
+// It is unexported because callers outside Clean's pipeline
+// can't rely on that precondition.
+func boundaryUnderscore(s string) string {
 	// Return as-is if the string is too short to have a boundary
 	if len(s) < 2 {
 		return s
