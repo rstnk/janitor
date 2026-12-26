@@ -6,11 +6,11 @@ help: ## Show this help
 
 .PHONY: build
 build: ## Build janitor into bin/
-	go build -o bin/janitor .
+	go build -o bin/janitor ./cmd/janitor
 
 .PHONY: run
 run: ## Run janitor
-	go run .
+	go run ./cmd/janitor
 
 .PHONY: test
 test: ## Run all tests
@@ -26,7 +26,7 @@ fmt: ## Format all Go files
 
 .PHONY: modernize
 modernize: ## Report modernizable Go patterns
-	go run golang.org/x/tools/go/analysis/passes/modernize/cmd/modernize@latest ./...
+	go fix -diff ./...
 
 .PHONY: tidy
 tidy: ## Tidy go.mod and go.sum
@@ -34,8 +34,8 @@ tidy: ## Tidy go.mod and go.sum
 
 .PHONY: install
 install: ## Install janitor to ~/.local/bin
-	@mkdir -p $(INSTALL_DIR)
-	GOBIN=$(INSTALL_DIR) go install .
+	@mkdir -p "$(INSTALL_DIR)"
+	GOBIN="$(INSTALL_DIR)" go install ./cmd/janitor
 	@echo "installed $(INSTALL_DIR)/janitor"
 
 .PHONY: clean
